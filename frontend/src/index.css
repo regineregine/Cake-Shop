@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cocoa: #2c1810;
+  --color-cocoa-dark: #1a0f0a;
+  --color-cream: #f5f5dc;
+  --color-gold: #d4af37;
+  --color-gold-light: #e5c560;
+  --color-neutral-black: #111111;
+  --color-neutral-gray: #9b8f85;
+
+  --font-playfair: "Playfair Display", serif;
+  --font-lato: "Lato", sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-cocoa);
+    color: var(--color-cream);
+    font-family: var(--font-lato);
+    overflow-x: hidden;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-playfair);
+  }
+}
+
+/* Scrollbar Customization - Theme Matched with Auto-hide */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-gold) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-gold);
+  border-radius: 5px;
+  border: 2px solid var(--color-cocoa);
+  transition: background 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gold-light);
+}
+
+/* Auto-hide scrollbar effect */
+::-webkit-scrollbar-thumb {
+  opacity: 0;
+  transition: opacity 0.3s ease, background 0.3s ease;
+}
+
+*:hover::-webkit-scrollbar-thumb,
+*:focus::-webkit-scrollbar-thumb,
+*:active::-webkit-scrollbar-thumb {
+  opacity: 1;
+}
+
+/* For root scrollbar */
+html::-webkit-scrollbar-thumb {
+  opacity: 0.6;
+}
+
+html:hover::-webkit-scrollbar-thumb,
+html:active::-webkit-scrollbar-thumb {
+  opacity: 1;
+}
+
+/* Swiper Customization */
+.swiper-pagination-bullet {
+  background: var(--color-cream) !important;
+  opacity: 0.5;
+}
+.swiper-pagination-bullet-active {
+  background: var(--color-gold) !important;
+  opacity: 1;
+}
+.swiper-button-next,
+.swiper-button-prev {
+  color: var(--color-gold) !important;
+}
+
+button {
+  cursor: pointer;
+}
