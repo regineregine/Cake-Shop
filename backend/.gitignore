@@ -22,3 +22,11 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Vercel CLI
+.vercel
+
+# Local env variants (production secrets kept on this machine only)
+.env.*
+!.env.example
+

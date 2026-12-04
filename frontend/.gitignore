@@ -22,3 +22,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment files (never commit real values)
+.env
+.env.*
+!.env.example
+
+# Generated at build time by scripts/generate-seo.mjs
+public/sitemap.xml
+public/robots.txt
+
+# Vercel CLI
+.vercel
