@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /studio
+Disallow: /account
+Disallow: /checkout
+Disallow: /cart
+Disallow: /order/
+Disallow: /reset-password
+
+Sitemap: http://localhost:3000/sitemap.xml
