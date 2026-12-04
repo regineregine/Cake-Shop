@@ -1,75 +1,115 @@
-import React from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
-import { AnimatePresence } from "motion/react";
-import { CartProvider } from "./context/CartContext";
-import { Toaster } from "react-hot-toast";
+import { lazy, Suspense, useEffect } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { useAuth } from "./context/AuthContext";
+import SiteLayout from "./components/layout/SiteLayout";
+import { LoadingScreen } from "./components/brand/Brand";
 
-import Navbar from "./components/ui/Navbar";
-import Footer from "./components/ui/Footer";
-import Home from "./pages/Home";
-import Products from "./pages/Products";
-import ProductDetail from "./pages/ProductDetail";
-import GalleryPage from "./pages/GalleryPage";
-import About from "./pages/About";
-import Review from "./pages/Review";
-import Contact from "./pages/Contact";
-import Cart from "./pages/Cart";
+const Home = lazy(() => import("./pages/Home"));
+const Shop = lazy(() => import("./pages/Shop"));
+const ProductDetail = lazy(() => import("./pages/ProductDetail"));
+const Builder = lazy(() => import("./pages/Builder"));
+const Quiz = lazy(() => import("./pages/Quiz"));
+const Flavors = lazy(() => import("./pages/Flavors"));
+const SizeGuide = lazy(() => import("./pages/SizeGuide"));
+const Gift = lazy(() => import("./pages/Gift"));
+const Occasions = lazy(() => import("./pages/Occasions"));
+const Collections = lazy(() => import("./pages/Collections"));
+const Wishlist = lazy(() => import("./pages/Wishlist"));
+const Cart = lazy(() => import("./pages/Cart"));
+const Checkout = lazy(() => import("./pages/Checkout"));
+const OrderConfirmation = lazy(() => import("./pages/OrderConfirmation"));
+const Track = lazy(() => import("./pages/Track"));
+const Login = lazy(() => import("./pages/account/Login"));
+const Register = lazy(() => import("./pages/account/Register"));
+const ForgotPassword = lazy(() => import("./pages/account/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/account/ResetPassword"));
+const Account = lazy(() => import("./pages/account/Account"));
+const About = lazy(() => import("./pages/info/About"));
+const Contact = lazy(() => import("./pages/info/Contact"));
+const Faq = lazy(() => import("./pages/info/Faq"));
+const Delivery = lazy(() => import("./pages/info/Delivery"));
+const Legal = lazy(() => import("./pages/info/Legal"));
+const NotFound = lazy(() => import("./pages/info/NotFound"));
+const Studio = lazy(() => import("./pages/studio/Studio"));
 
-function App() {
-  const location = useLocation();
-
-  return (
-    <CartProvider>
-      <Toaster
-        position="top-center"
-        containerStyle={{
-          top: "80px",
-          maxHeight: "276px",
-          overflow: "hidden",
-        }}
-        toastOptions={{
-          duration: 2000,
-          style: {
-            background: "#1a0f0a",
-            color: "#f5f5dc",
-            border: "1px solid #d4af37",
-            borderRadius: "12px",
-            padding: "16px",
-          },
-          success: {
-            iconTheme: {
-              primary: "#d4af37",
-              secondary: "#1a0f0a",
-            },
-          },
-          error: {
-            iconTheme: {
-              primary: "#ef4444",
-              secondary: "#1a0f0a",
-            },
-          },
-        }}
-      />
-      <div className="bg-cocoa text-cream font-lato selection:bg-gold selection:text-cocoa min-h-screen">
-        <Navbar />
-
-        <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo(0, 0)}>
-          <Routes location={location} key={location.pathname}>
-            <Route path="/" element={<Home />} />
-            <Route path="/products" element={<Products />} />
-            <Route path="/product/:id" element={<ProductDetail />} />
-            <Route path="/gallery" element={<GalleryPage />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/review" element={<Review />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/cart" element={<Cart />} />
-          </Routes>
-        </AnimatePresence>
-
-        <Footer />
-      </div>
-    </CartProvider>
-  );
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
+  return null;
 }
 
-export default App;
+function RequireAuth({ children }) {
+  const { user, ready } = useAuth();
+  const location = useLocation();
+  if (!ready) return <LoadingScreen label="Checking your account…" />;
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  return children;
+}
+
+function RequireAdmin({ children }) {
+  const { user, ready, isAdmin } = useAuth();
+  const location = useLocation();
+  if (!ready) return <LoadingScreen label="Opening the studio…" />;
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (!isAdmin) return <Navigate to="/account" replace />;
+  return children;
+}
+
+export default function App() {
+  return (
+    <>
+      <ScrollToTop />
+      <Suspense fallback={<LoadingScreen />}>
+        <Routes>
+          <Route
+            path="/studio/*"
+            element={
+              <RequireAdmin>
+                <Studio />
+              </RequireAdmin>
+            }
+          />
+          <Route element={<SiteLayout />}>
+            <Route index element={<Home />} />
+            <Route path="shop" element={<Shop />} />
+            <Route path="shop/:category" element={<Shop />} />
+            <Route path="cakes/:slug" element={<ProductDetail />} />
+            <Route path="occasions" element={<Occasions />} />
+            <Route path="collections" element={<Collections />} />
+            <Route path="design-your-cake" element={<Builder />} />
+            <Route path="find-your-cake" element={<Quiz />} />
+            <Route path="flavors" element={<Flavors />} />
+            <Route path="size-guide" element={<SizeGuide />} />
+            <Route path="gift-a-cake" element={<Gift />} />
+            <Route path="wishlist" element={<Wishlist />} />
+            <Route path="cart" element={<Cart />} />
+            <Route path="checkout" element={<Checkout />} />
+            <Route path="order/:number" element={<OrderConfirmation />} />
+            <Route path="track" element={<Track />} />
+            <Route path="login" element={<Login />} />
+            <Route path="register" element={<Register />} />
+            <Route path="forgot-password" element={<ForgotPassword />} />
+            <Route path="reset-password" element={<ResetPassword />} />
+            <Route
+              path="account/*"
+              element={
+                <RequireAuth>
+                  <Account />
+                </RequireAuth>
+              }
+            />
+            <Route path="about" element={<About />} />
+            <Route path="contact" element={<Contact />} />
+            <Route path="faq" element={<Faq />} />
+            <Route path="delivery" element={<Delivery />} />
+            <Route path="privacy" element={<Legal doc="privacy" />} />
+            <Route path="terms" element={<Legal doc="terms" />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </>
+  );
+}

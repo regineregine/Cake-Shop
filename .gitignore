@@ -1,0 +1,6 @@
+# Local Claude Code / editor settings (never commit)
+.claude/
+
+# OS files
+.DS_Store
+Thumbs.db
