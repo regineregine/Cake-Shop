@@ -10,6 +10,21 @@ Production runs as **two Vercel projects from this one repository**, plus a **Su
 Because the storefront rewrites `/api` to the API, the browser only ever talks to one origin. You need no CORS
 configuration for the main site, and the frontend keeps `VITE_API_URL=/api`.
 
+## Current production
+
+| | URL |
+|---|---|
+| Storefront | https://whisk-and-reverie.vercel.app |
+| API | https://whisk-and-reverie-api.vercel.app (health: `/api/health`) |
+| Database | Supabase project `whisk-and-reverie` (Singapore), session pooler, app role `wr_app` |
+
+Both Vercel projects are in the `promise-bridal-shop` scope. The API function runs in Singapore (`sin1`), next to the
+database. The projects are **not** connected to GitHub, so a push does not redeploy. Use the Vercel CLI as described in
+"Redeploying with the Vercel CLI" below.
+
+Production secrets (`APP_KEY`, `DB_PASSWORD` and the admin password) live only in Vercel and in the git-ignored
+`backend/.env.production.local` on the deploying machine. Never commit that file.
+
 ## 1. Database (Supabase)
 
 1. Create a Supabase project. The free tier is enough for a demo; check the current pricing before creating it.
@@ -76,6 +91,27 @@ Environment variables (optional):
 
 Import the repository with root directory `frontend`. Keep **Include files outside the root directory** enabled, so the
 sitemap generator can read `backend/database/data/catalog.json`. Then deploy.
+
+## Redeploying with the Vercel CLI
+
+Run these from the repository root after `npx vercel login`. The `.vercelignore` files keep `.env*`, `vendor/` and
+`node_modules/` out of every upload.
+
+```powershell
+# API: uploads backend/ only; Vercel installs Composer packages with vercel-php
+cd backend
+npx vercel link --yes --project whisk-and-reverie-api
+npx vercel deploy --prod
+cd ..
+
+# Storefront: deploy from the repository root. The project root directory is "frontend",
+# and the build reads backend/database/data/catalog.json to generate sitemap.xml
+npx vercel link --yes --project whisk-and-reverie
+npx vercel deploy --prod
+```
+
+The API entry point `api/index.php` sets `SCRIPT_NAME` to `/index.php`. Without that, Laravel would treat `/api` as
+the base path, and every `/api/*` route would return 404 on Vercel.
 
 ## 5. Verify
 
